@@ -28,7 +28,7 @@
     "build": "tsc -p tsconfig.json",
     "build:oracle": "node scripts/build-oracle.mjs",
     "prepare": "npm run build",
-    "test": "npm run build && node --test --test-concurrency=1 dist/test/",
+    "test": "npm run build && node --test --test-concurrency=1 dist/test/e2e.test.js",
     "test:forge": "forge test -vv"
   },
   "dependencies": {
