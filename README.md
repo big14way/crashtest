@@ -94,7 +94,7 @@ owner                 ratio before  fell under the minimum  outcome             
 Result: 1 rescued, 2 liquidated.
 ```
 
-(Addresses shortened here; the tool prints them in full.) `--keeper 2` means a loan is liquidated once it has spent two steps under the minimum, which is the window your bot has to act. Add `--report run.json` to keep the result, or `--json` on any command for machine-readable output.
+(Addresses shortened here; the tool prints them in full.) `--keeper 2` means a loan is liquidated once it has spent two steps under the minimum, which is the window your bot has to act. Add `--report run.json` to keep the result. `status`, `price`, `loans`, `open`, `liquidate` and `crash` take `--json` for machine-readable output.
 
 ## Commands
 
@@ -113,7 +113,7 @@ Result: 1 rescued, 2 liquidated.
 | `crashtest status` | Price, loan count, total collateral and debt, Stability Pool balance |
 | `crashtest install --price 48000` | Add the price source to a Mezo fork you started yourself |
 
-Every command takes `--rpc <url>` (default `http://127.0.0.1:8545`, or the `CRASHTEST_RPC` variable). Crashtest refuses to act on anything that is not a local anvil or Hardhat node.
+Every command except `up` takes `--rpc <url>` (default `http://127.0.0.1:8545`, or the `CRASHTEST_RPC` variable); `up` takes `--port`. Crashtest refuses to act on anything that is not a local anvil or Hardhat node.
 
 ## In Foundry tests
 
@@ -137,6 +137,8 @@ function test_MyVaultSurvivesACrash() public {
 [`contracts/test/Liquidation.t.sol`](contracts/test/Liquidation.t.sol) is a complete example: it opens a loan on a fork of mainnet, drops the price, liquidates the loan and checks that the keeper was paid.
 
 ## In JavaScript or TypeScript tests
+
+The package is not on npm yet. Install it from GitHub with `npm install github:big14way/crashtest`.
 
 ```ts
 import { start, DEV_ACCOUNTS } from "mezo-crashtest";

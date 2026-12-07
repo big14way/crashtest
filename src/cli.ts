@@ -12,7 +12,7 @@ import {
   type Loan,
 } from "./crashtest.js";
 import { start } from "./node.js";
-import { ORACLE_ADDRESS } from "./networks.js";
+import { networkByName, ORACLE_ADDRESS } from "./networks.js";
 
 const DEFAULT_RPC = process.env.CRASHTEST_RPC ?? "http://127.0.0.1:8545";
 
@@ -142,7 +142,7 @@ program
   .option("--price <usd>", "first BTC price (default: the live price)")
   .option("--no-anchor", "do not open the anchor loan")
   .action(async (options) => {
-    console.log(`Copying Mezo ${options.network}...`);
+    console.log(`Copying ${networkByName(options.network).label}...`);
     const running = await start({
       network: options.network,
       port: Number(options.port),
