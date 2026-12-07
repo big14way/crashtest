@@ -11,7 +11,9 @@ $ crashtest liquidate --all                 # TroveManager liquidates it, exactl
 
 ![Crashtest running a staged BTC crash against two loans on a local copy of Mezo mainnet](docs/demo.svg)
 
-Everything runs against Mezo's deployed contracts (TroveManager, BorrowerOperations, PriceFeed, the Stability Pool), not mocks. The only thing Crashtest replaces is the price.
+[![test](https://github.com/big14way/crashtest/actions/workflows/test.yml/badge.svg)](https://github.com/big14way/crashtest/actions/workflows/test.yml) 4 Solidity fork tests and 10 end-to-end tests run against Mezo mainnet on every push. [Try it in five commands](#try-it); no keys, accounts or funds needed.
+
+**What is different.** Unlike unit tests with a mocked price feed, or scripts that wait for testnet prices to move, Crashtest runs Mezo's deployed contracts (TroveManager, BorrowerOperations, PriceFeed, the Stability Pool) and replaces exactly one thing: the price.
 
 ## Why this exists
 
@@ -172,14 +174,46 @@ Both suites need network access and pass against Mezo mainnet as of 7 December 2
 - **Tested with anvil only.** The code detects Hardhat nodes, but that path has no tests.
 - **MUSD loans only.** Scenarios cover loans, liquidations, interest and a stale feed. Redemptions and Mezo Earn are not scripted.
 
+## What ran where
+
+| Claim | Where it ran | Proof |
+|---|---|---|
+| MUSD's `PriceFeed` reads the price Crashtest sets | Local copy of Mezo mainnet | `test_PriceFeedFollowsTheDial` in [`Liquidation.t.sol`](contracts/test/Liquidation.t.sol) |
+| A loan is liquidated after the price falls, and the keeper is paid in BTC | Local copy of Mezo mainnet | `test_LoanIsLiquidatedAfterTheCrash`; "liquidates the loan after the price falls" in [`e2e.test.ts`](test/e2e.test.ts) |
+| A frozen feed goes stale after 60 seconds | Local copy of Mezo mainnet | `test_FrozenFeedGoesStaleAfterSixtySeconds` |
+| A staged crash reports loans as safe, rescued or liquidated | Local copy of Mezo mainnet | Last two tests in [`e2e.test.ts`](test/e2e.test.ts); the run shown above |
+| Interest accrues when the clock moves | Local copy of Mezo mainnet | "accrues interest when the clock moves" in [`e2e.test.ts`](test/e2e.test.ts) |
+| The same commands work on a copy of testnet | Local copy of Mezo testnet | Run by hand on 7 December 2026 (`crashtest up --network testnet`, open, price, liquidate); not in the automated suites yet |
+
+Crashtest is a developer tool that runs on your machine. It deploys nothing to Mezo mainnet or testnet, and nobody outside this repository has used it yet.
+
+## How this meets the Mezo Ignition brief
+
+Requirements are quoted from the [Ignition Program page](https://www.supernormal.foundation/initiative/mezo-ignition-program).
+
+| Requirement | Where it is met |
+|---|---|
+| "Have a functional prototype, MVP, or detailed technical spec" | Working CLI, library and Foundry helper: [Try it](#try-it), [Tests](#tests) |
+| "3-month roadmap covering testnet and mainnet phases" | [Roadmap](#roadmap) |
+| "Integrate MUSD as a practical medium of exchange or deploy on Mezo" | Runs Mezo's deployed MUSD contracts on a copy of the chain: [How it works](#how-it-works). It is tooling for apps that integrate MUSD and does not move MUSD on a live network itself |
+| "Building something new to the Mezo ecosystem: a novel protocol, tool, or infrastructure component" | A local testing tool for MUSD liquidations: [Why this exists](#why-this-exists) |
+| "Committed to validating your idea on testnet with real usage and feedback" | Testnet phase of the [Roadmap](#roadmap). No outside usage yet |
+| Funded category: "developer tooling ... and testnet utilities" | The whole repository |
+
+## Mezo's role
+
+Crashtest only makes sense on Mezo. The problem it solves comes from how Mezo serves its BTC price (a built-in address that stops answering on a fork) and from MUSD's rules (a 110% minimum ratio, a 60-second price freshness limit, no liquidation of the last loan). Everything it runs is Mezo's own code at Mezo's own addresses. Point it at another chain and it refuses to start.
+
 ## Roadmap
 
-| When | What |
-|---|---|
-| Done (v0.1) | Copies of mainnet and testnet, price dial, loans, liquidations, staged crash report, stale feed, interest, Foundry helper, library |
-| Month 1 | npm release; results of running public Mezo liquidation bots through the same crash; BTC as an ERC-20 on the copy so pool swaps work |
-| Month 2 | Pyth price dial; Hardhat tests; a GitHub Action that runs a crash on every pull request |
-| Month 3 | Scenario files that replay historical BTC drawdowns; redemption scenarios; changes requested by builders who try it |
+Three months, in a testnet phase and a mainnet phase.
+
+| Phase | When | What |
+|---|---|---|
+| Done (v0.1) | 7 December 2026 | Copies of mainnet and testnet, price dial, loans, liquidations, staged crash report, stale feed, interest, Foundry helper, library |
+| Testnet | Month 1 | npm release. Automated tests for the testnet copy. Builders with apps on Mezo testnet run them against a crash; their problems and requests are tracked as GitHub issues. Results of running public Mezo liquidation bots through the same crash |
+| Mainnet | Month 2 | What mainnet apps need beyond loans: BTC as an ERC-20 on the copy so pool swaps work, a Pyth price dial, Hardhat tests |
+| Mainnet | Month 3 | A GitHub Action that runs a crash on every pull request, scenario files that replay historical BTC drawdowns, redemption scenarios, version 1.0 |
 
 ## Licence
 
