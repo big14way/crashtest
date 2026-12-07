@@ -1,0 +1,42 @@
+{
+  "name": "mezo-crashtest",
+  "version": "0.1.0",
+  "description": "Drop the BTC price on a local copy of Mezo and watch your app face a real liquidation.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "crashtest": "dist/src/cli.js"
+  },
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "contracts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:oracle": "node scripts/build-oracle.mjs",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test --test-concurrency=1 dist/test/",
+    "test:forge": "forge test -vv"
+  },
+  "dependencies": {
+    "commander": "^14.0.0",
+    "viem": "^2.37.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
