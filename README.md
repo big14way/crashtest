@@ -9,6 +9,8 @@ $ crashtest price -25%                      # BTC falls 25%; the loan is now und
 $ crashtest liquidate --all                 # TroveManager liquidates it, exactly as on mainnet
 ```
 
+![Crashtest running a staged BTC crash against two loans on a local copy of Mezo mainnet](docs/demo.svg)
+
 Everything runs against Mezo's deployed contracts (TroveManager, BorrowerOperations, PriceFeed, the Stability Pool), not mocks. The only thing Crashtest replaces is the price.
 
 ## Why this exists
