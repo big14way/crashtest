@@ -452,6 +452,32 @@ export class Crashtest {
     return this.openLoan({ from: ANCHOR_ACCOUNT, debt: minimumDebt, collateral: 10n * ONE });
   }
 
+  /** Add BTC collateral to an open loan. */
+  async addCollateral(from: Address, btc: bigint | number | string): Promise<Loan> {
+    const amount = toWei(btc);
+    const balance = await this.client.getBalance({ address: from });
+    if (balance < amount + ONE / 100n) await this.test.setBalance({ address: from, value: amount + ONE });
+    await this.write(from, {
+      address: this.network.contracts.borrowerOperations,
+      abi: borrowerOperationsAbi,
+      functionName: "addColl",
+      args: [ZERO_ADDRESS, ZERO_ADDRESS],
+      value: amount,
+    });
+    return this.loan(from);
+  }
+
+  /** Repay part of a loan's MUSD debt from the owner's balance. */
+  async repay(from: Address, musd: bigint | number | string): Promise<Loan> {
+    await this.write(from, {
+      address: this.network.contracts.borrowerOperations,
+      abi: borrowerOperationsAbi,
+      functionName: "repayMUSD",
+      args: [toWei(musd), ZERO_ADDRESS, ZERO_ADDRESS],
+    });
+    return this.loan(from);
+  }
+
   /** Loans that are under the minimum ratio at the current price. */
   async liquidatable(): Promise<Loan[]> {
     return (await this.loans()).filter((loan) => loan.liquidatable);
